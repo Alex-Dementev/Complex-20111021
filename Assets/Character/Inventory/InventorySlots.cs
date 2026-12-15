@@ -33,7 +33,11 @@ public class InventorySlots : MonoBehaviour
     [Header("Ссылки для спавна")]
     public Transform SpawnPos;
     public int SpawnedID;
+
+    [Header("Батареи")]
     public GameObject ChangeButteryObject;
+    public Text ChangeButteryText;
+    public int CurrentChangeButteryButton;
     public Image ChangeButteryImage;
     public GameObject DropButton;
 
@@ -283,7 +287,7 @@ public class InventorySlots : MonoBehaviour
     {
         ChangeButteryObject.SetActive(false);
 
-        if(!PauseController.IsActive && !InventoryPanel.Instance.IsActive && Index < -1)
+        if(!PauseController.IsActive && !InventoryPanel.Instance.IsActive && Index < -1 && !Crafts.Instance.IsActive)
         {
             Index += 1;
             Index = Index * -1;
@@ -318,21 +322,43 @@ public class InventorySlots : MonoBehaviour
                     SlotsAllocations[i].color = new Color(55f/255f, 55f/255f, 55f/255f);
             }
 
-            if(ButteryIDSlots[PreviousSlot] == 0 && Index >= 0 && IndexSlots[Index] >= AllID.Backpack && IndexSlots[Index] < AllID.Butteries)
+            if(CurrentChangeButteryButton == 0)
             {
-                ButteryIDSlots[PreviousSlot] = IndexSlots[Index];
-                SettingsSlots[PreviousSlot] = SettingsSlots[Index];
-                IndexSlots[Index] = 0;
-                SettingsSlots[Index] = 0;
+                if(ButteryIDSlots[PreviousSlot] == 0 && Index >= 0 && IndexSlots[Index] >= AllID.Backpack && IndexSlots[Index] < AllID.Butteries)
+                {
+                    ButteryIDSlots[PreviousSlot] = IndexSlots[Index];
+                    SettingsSlots[PreviousSlot] = SettingsSlots[Index];
+                    IndexSlots[Index] = 0;
+                    SettingsSlots[Index] = 0;
+                }
+                else if(ButteryIDSlots[PreviousSlot] != 0 && Index >= 0 && IndexSlots[Index] >= AllID.Backpack && IndexSlots[Index] < AllID.Butteries || IndexSlots[Index] == 0)
+                {
+                    int tempID = IndexSlots[Index];
+                    float tempSettings = SettingsSlots[Index];
+                    IndexSlots[Index] = ButteryIDSlots[PreviousSlot];
+                    SettingsSlots[Index] = SettingsSlots[PreviousSlot];
+                    ButteryIDSlots[PreviousSlot] = tempID;
+                    SettingsSlots[PreviousSlot] = tempSettings;
+                }
             }
-            else if(ButteryIDSlots[PreviousSlot] != 0 && Index >= 0 && IndexSlots[Index] >= AllID.Backpack && IndexSlots[Index] < AllID.Butteries || IndexSlots[Index] == 0)
+            else
             {
-                int tempID = IndexSlots[Index];
-                float tempSettings = SettingsSlots[Index];
-                IndexSlots[Index] = ButteryIDSlots[PreviousSlot];
-                SettingsSlots[Index] = SettingsSlots[PreviousSlot];
-                ButteryIDSlots[PreviousSlot] = tempID;
-                SettingsSlots[PreviousSlot] = tempSettings;
+                if(ButteryIDSlots[Index] == 0 && PreviousSlot >= 0 && IndexSlots[PreviousSlot] >= AllID.Backpack && IndexSlots[PreviousSlot] < AllID.Butteries)
+                {
+                    ButteryIDSlots[Index] = IndexSlots[PreviousSlot];
+                    SettingsSlots[Index] = SettingsSlots[PreviousSlot];
+                    IndexSlots[PreviousSlot] = 0;
+                    SettingsSlots[PreviousSlot] = 0;
+                }
+                else if(ButteryIDSlots[Index] != 0 && PreviousSlot >= 0 && IndexSlots[PreviousSlot] >= AllID.Backpack && IndexSlots[PreviousSlot] < AllID.Butteries || IndexSlots[PreviousSlot] == 0)
+                {
+                    int tempID = IndexSlots[PreviousSlot];
+                    float tempSettings = SettingsSlots[PreviousSlot];
+                    IndexSlots[PreviousSlot] = ButteryIDSlots[Index];
+                    SettingsSlots[PreviousSlot] = SettingsSlots[Index];
+                    ButteryIDSlots[Index] = tempID;
+                    SettingsSlots[Index] = tempSettings;
+                }
             }
 
             if(PreviousSlot < 7)
@@ -471,7 +497,17 @@ public class InventorySlots : MonoBehaviour
                 Name.text = AllID.Names[IndexSlots[Index]];
 
                 if(AllID.Buttery[IndexSlots[Index]])
+                {
                     ChangeButteryObject.SetActive(true);
+                    ChangeButteryText.text = "Заменить батарею";
+                    CurrentChangeButteryButton = 0;
+                }
+                else if(IndexSlots[Index] >= AllID.Backpack && IndexSlots[Index] < AllID.Butteries)
+                {
+                    ChangeButteryObject.SetActive(true);
+                    ChangeButteryText.text = "Вставить батарею";
+                    CurrentChangeButteryButton = 1;
+                }
                 else
                     ChangeButteryObject.SetActive(false);
 
@@ -497,8 +533,13 @@ public class InventorySlots : MonoBehaviour
             if(ButteryIDSlots[CurrentSlot] == 0)
             {
                 for(int i = 0; i < 52; i++)
-                {
-                    if(IndexSlots[i] >= AllID.Backpack && IndexSlots[i] < AllID.Butteries)
+                {   
+                    if(CurrentChangeButteryButton == 0)
+                    {
+                        if(IndexSlots[i] >= AllID.Backpack && IndexSlots[i] < AllID.Butteries)
+                            SlotsAllocations[i].color = new Color(74f/255f, 87f/255f, 59f/255f);
+                    }
+                    else if(AllID.Buttery[IndexSlots[i]] == true)
                         SlotsAllocations[i].color = new Color(74f/255f, 87f/255f, 59f/255f);
                 }
             }
@@ -519,9 +560,7 @@ public class InventorySlots : MonoBehaviour
 
             for(int i = 0; i < 52; i++)
             {
-                if(IndexSlots[i] >= AllID.Backpack && IndexSlots[i] < AllID.Butteries)
-                    SlotsAllocations[i].color = new Color(55f/255f, 55f/255f, 55f/255f);
-                else if(IndexSlots[i] == 0)
+                if(CurrentSlot != i)
                     SlotsAllocations[i].color = new Color(55f/255f, 55f/255f, 55f/255f);
             }
         }
