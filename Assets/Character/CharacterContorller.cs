@@ -92,8 +92,26 @@ public class PlayerController : MonoBehaviour
     // Векторы внутренней инерции для плавания и воздуха
     private Vector3 currentMoveVelocity;
 
+    [HideInInspector] public GameObject SitPositionObject;
+    [HideInInspector] public int SitID = -1;
+    private float SitAnimation;
+    private Vector3 StartSitPosition;
+    private Quaternion StartSitRotation;
+
+    public static PlayerController Instance;
+
+
+
+
+
+
+
+
+
+
     void Awake()
     {
+        Instance = this;
         var playerMap = inputActions.FindActionMap("Player");
         moveAction = playerMap.FindAction("Move");
         lookAction = playerMap.FindAction("Look");
@@ -141,6 +159,11 @@ public class PlayerController : MonoBehaviour
             xRotation = float.Parse(split[9]);
             currentSpeed = float.Parse(split[10]);
             cameraPivot.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+
+            SitID = int.Parse(split[20]);
+
+            if(SitID != -1)
+                SitAnimation = 1.2f;
         }
 
         string value2 = PlayerPrefs.GetString("RevivePosition" + PlayerPrefs.GetInt("WorldIndex", 0), "0|0|0");
@@ -159,6 +182,26 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (SitPositionObject != null && SitAnimation >= 0 && SitAnimation <= 1.1f)
+        {
+            SitAnimation += Time.deltaTime * 1.5f;
+
+            transform.position = Vector3.Lerp(StartSitPosition, SitPositionObject.transform.position, SitAnimation);
+            transform.rotation = Quaternion.Lerp(StartSitRotation, SitPositionObject.transform.rotation, SitAnimation);
+
+            if(SitAnimation >= 1.05f)
+            {
+                SitAnimation = 1.2f;
+                transform.position = SitPositionObject.transform.position;
+                transform.rotation = SitPositionObject.transform.rotation;
+            }
+        }
+        else if(SitAnimation >= 1.1f)
+        {
+            transform.position = SitPositionObject.transform.position;
+        }
+
+        
         moveInput = moveAction.ReadValue<Vector2>();
         lookInput = lookAction.ReadValue<Vector2>();
 
@@ -267,9 +310,28 @@ public class PlayerController : MonoBehaviour
         wasSwimming = Swim;
     }
 
+
+    public void StartSitAnimation()
+    {
+        StartSitPosition = transform.position;
+        StartSitRotation = transform.rotation;
+
+        SitAnimation = 0f;
+    }
+
+
     // ---------------- ЕДИНАЯ СИСТЕМА ДВИЖЕНИЯ (CharacterController) ----------------
     void ProcessMovement()
     {
+        if (SitPositionObject != null)
+        {
+            moveInput = Vector2.zero;
+            currentSpeed = 0f;
+            currentMoveVelocity.x = 0f;
+            currentMoveVelocity.z = 0f;
+            return;
+        }
+
         if (applyWaterExitForce)
         {
             Vector3 forwardDirection = new Vector3(cameraPivot.forward.x, 0f, cameraPivot.forward.z).normalized;
@@ -490,11 +552,12 @@ public class PlayerController : MonoBehaviour
         Vector3 pos = transform.position; Vector3 rot = transform.eulerAngles; Vector3 vel = currentMoveVelocity;
 
         string value = pos.x + "|" + pos.y + "|" + pos.z + "|" +
-                       rot.x + "|" + rot.y + "|" + rot.z + "|" +
-                       vel.x + "|" + vel.y + "|" + vel.z + "|" +
-                       xRotation + "|" + currentSpeed + "|0|0|0|0|0|0|" +
-                       Swim + "|" + transform.localScale.y + "|" + controller.height;
-
+            rot.x + "|" + rot.y + "|" + rot.z + "|" +
+            vel.x + "|" + vel.y + "|" + vel.z + "|" +
+            xRotation + "|" + currentSpeed + "|0|0|0|0|0|0|" +
+            Swim + "|" + transform.localScale.y + "|" + 
+            controller.height + "|" + SitID;
+        
         PlayerPrefs.SetString("playerData" + PlayerPrefs.GetInt("WorldIndex", 0), value);
     }
 

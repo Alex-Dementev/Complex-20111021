@@ -1,0 +1,40 @@
+using UnityEngine;
+
+public class Sit : MonoBehaviour, IInteractable
+{
+    public GameObject sitPosition;
+    public int ID;
+
+
+
+    public void LeftClick()
+    {
+        if(PlayerController.Instance.SitPositionObject == null)
+        {
+            PlayerController.Instance.SitPositionObject = sitPosition;
+            PlayerController.Instance.SitID = ID;
+            PlayerController.Instance.StartSitAnimation();
+        }
+    }
+
+    void Start()
+    {
+        if(PlayerController.Instance.SitID == ID)
+            PlayerController.Instance.SitPositionObject = sitPosition;
+    }
+
+
+    public void RightClick(){}
+
+    public string GetName()
+    {
+        return "Управлять";
+    }
+
+    public bool GetLCM()
+    {
+        return true;
+    }
+
+    public bool GetDestroyBuild(){return false;}
+}
