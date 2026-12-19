@@ -4,7 +4,7 @@ public class Sit : MonoBehaviour, IInteractable
 {
     public GameObject sitPosition;
     public int ID;
-    private bool isSitting = false;
+    public bool isSitting = false;
 
 
 
@@ -15,6 +15,7 @@ public class Sit : MonoBehaviour, IInteractable
             PlayerController.Instance.SitPositionObject = sitPosition;
             PlayerController.Instance.SitID = ID;
             PlayerController.Instance.StartSitAnimation();
+            CarSitEvent.CheckCarSitEvent(ID);
             isSitting = true;
         }
     }

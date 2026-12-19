@@ -356,3 +356,7 @@ public static class Systems
 
     public static System.Action<int> VisibilityLevel;
 }
+public static class CarSitEvent
+{
+    public static System.Action<int> CheckCarSitEvent;
+}

@@ -109,6 +109,12 @@ public class PlayerController : MonoBehaviour
     private Vector3 carVelocity;
     private Quaternion lastCarRotation;
 
+    [Header("Отбрасывание")]
+    private bool isKnockedBack;
+    private float knockbackWaiting;
+    private float previousWaiting;
+    private Vector3 knockbackDirection;
+
 
 
 
@@ -172,7 +178,10 @@ public class PlayerController : MonoBehaviour
             SitID = int.Parse(split[20]);
 
             if(SitID != -1)
+            {
                 SitAnimation = 1.2f;
+                CarSitEvent.CheckCarSitEvent(SitID);
+            }
         }
 
         string value2 = PlayerPrefs.GetString("RevivePosition" + PlayerPrefs.GetInt("WorldIndex", 0), "0|0|0");
@@ -187,6 +196,21 @@ public class PlayerController : MonoBehaviour
         {
             Systems.Heals?.Invoke(5);
         }
+    }
+
+    public void Knockback(Vector3 direction, float duration)
+    {
+        direction.y = 0f;
+
+        knockbackDirection = direction.normalized;
+
+        knockbackWaiting = duration;
+        previousWaiting = duration;
+
+        isKnockedBack = true;
+
+        currentMoveVelocity = Vector3.zero;
+        verticalVelocity = 0f;
     }
 
     void Update()
@@ -364,6 +388,12 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        if (isKnockedBack)
+        {
+            ProcessKnockback();
+            return;
+        }
+
         if (applyWaterExitForce)
         {
             Vector3 forwardDirection = new Vector3(cameraPivot.forward.x, 0f, cameraPivot.forward.z).normalized;
@@ -475,6 +505,58 @@ public class PlayerController : MonoBehaviour
 
             controller.Move(currentMoveVelocity * Time.deltaTime);
         }
+    }
+
+    private void ProcessKnockback()
+    {
+        knockbackWaiting -= Time.deltaTime;
+
+        float t = Mathf.Clamp01(1f - knockbackWaiting);
+
+        float previousT = Mathf.Clamp01(1f - previousWaiting);
+
+        // Высота по синусоиде
+        float height = Mathf.Sin(t * Mathf.PI) * 5;
+
+        float previousHeight =
+            Mathf.Sin(previousT * Mathf.PI) * 5;
+
+        // Перемещение за текущий кадр
+        Vector3 movement = knockbackDirection
+            * 15f * Time.deltaTime;
+
+        movement.y = height - previousHeight;
+
+        CollisionFlags flags = controller.Move(movement);
+
+        previousWaiting = knockbackWaiting;
+
+        // Столкнулись со стеной или потолком
+        if ((flags & CollisionFlags.Sides) != 0 || (flags & CollisionFlags.Above) != 0)
+        {
+            StopKnockback();
+            return;
+        }
+
+        // Коснулись земли при падении
+        if ((flags & CollisionFlags.Below) != 0 && t > 0.5f)
+        {
+            StopKnockback();
+            return;
+        }
+
+        // Закончилось время
+        if (knockbackWaiting <= 0f)
+        {
+            StopKnockback();
+        }
+    }
+    private void StopKnockback()
+    {
+        isKnockedBack = false;
+
+        currentMoveVelocity = Vector3.zero;
+        verticalVelocity = -2f;
     }
 
     void TryJump()

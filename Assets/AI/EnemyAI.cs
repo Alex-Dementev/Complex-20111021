@@ -17,7 +17,6 @@ public class EnemyAI : MonoBehaviour
     private float Waiting;
     private int IsAttached;
     private bool isWaitingWalk = false;
-    private Rigidbody PlayerRb;
 
     private float WalkSpeed;
     private float RunSpeed;
@@ -36,7 +35,6 @@ public class EnemyAI : MonoBehaviour
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
-        PlayerRb = playerTransform.GetComponent<Rigidbody>();
 
         DelayScream = Random.Range(16, 55);
         DelayRoar = Random.Range(4, 10);
@@ -145,8 +143,6 @@ public class EnemyAI : MonoBehaviour
 
         if((playerTransform.position - transform.position).sqrMagnitude <= 20 && Vector3.Angle(transform.forward, playerTransform.position - transform.position) < 70 && IsAttached == 0)
         {
-            PlayerRb.AddForce(Vector3.up * 6, ForceMode.Impulse);
-
             Waiting = 1f;
             agent.enabled = false;
             IsAttached = 1;
@@ -157,7 +153,7 @@ public class EnemyAI : MonoBehaviour
         {
             IsAttached = 2;
             Systems.Heals?.Invoke(15);
-            PlayerRb.AddForce(transform.forward.normalized * 18, ForceMode.Impulse);
+            PlayerController.Instance.Knockback(transform.right, Waiting);
         }
         if(Waiting <= 0f && IsAttached == 2)
         {
