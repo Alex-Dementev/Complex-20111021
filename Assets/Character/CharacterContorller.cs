@@ -95,10 +95,19 @@ public class PlayerController : MonoBehaviour
     [HideInInspector] public GameObject SitPositionObject;
     [HideInInspector] public int SitID = -1;
     private float SitAnimation;
+    private float SitHeight;
     private Vector3 StartSitPosition;
     private Quaternion StartSitRotation;
 
     public static PlayerController Instance;
+
+
+    [Header("Car Check")]
+    public LayerMask carMask;
+    private Transform currentCar;
+    private Vector3 lastCarPosition;
+    private Vector3 carVelocity;
+    private Quaternion lastCarRotation;
 
 
 
@@ -182,11 +191,27 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if (SitPositionObject != null && SitAnimation >= 0 && SitAnimation <= 1.1f)
+        moveInput = moveAction.ReadValue<Vector2>();
+        lookInput = lookAction.ReadValue<Vector2>();
+
+        Look();
+        CheckGround();
+        CheckCar();
+        UpdateAnimation();
+        HandleSwimState();
+        HandleSwimVisual();
+        ProcessMovement();
+
+
+        if (SitPositionObject != null && SitAnimation >= 0 && SitAnimation <= 1.1f && SitID != -2)
         {
             SitAnimation += Time.deltaTime * 1.5f;
 
-            transform.position = Vector3.Lerp(StartSitPosition, SitPositionObject.transform.position, SitAnimation);
+            SitHeight = Mathf.Sin(SitAnimation * Mathf.PI) * 0.5f; // Амплитуда подъема при приседании
+
+            Vector3 currentTransformPosition = Vector3.Lerp(StartSitPosition, SitPositionObject.transform.position, SitAnimation);
+            currentTransformPosition.y += SitHeight;
+            transform.position = currentTransformPosition;
             transform.rotation = Quaternion.Lerp(StartSitRotation, SitPositionObject.transform.rotation, SitAnimation);
 
             if(SitAnimation >= 1.05f)
@@ -196,21 +221,28 @@ public class PlayerController : MonoBehaviour
                 transform.rotation = SitPositionObject.transform.rotation;
             }
         }
-        else if(SitAnimation >= 1.1f)
+        else if(SitAnimation >= 1.1f && SitID >= 0)
         {
             transform.position = SitPositionObject.transform.position;
         }
+        else if(SitAnimation >= 0 && SitAnimation <= 1.1f && SitID == -2)
+        {
+            SitAnimation += Time.deltaTime * 3f;
 
-        
-        moveInput = moveAction.ReadValue<Vector2>();
-        lookInput = lookAction.ReadValue<Vector2>();
+            SitHeight = Mathf.Sin(SitAnimation * Mathf.PI) * 0.1f; // Амплитуда подъема при приседании
 
-        Look();
-        CheckGround();
-        UpdateAnimation();
-        HandleSwimState();
-        HandleSwimVisual();
-        ProcessMovement();
+            Vector3 currentTransformPosition = Vector3.Lerp(StartSitPosition, SitPositionObject.transform.position, SitAnimation);
+            currentTransformPosition.y += SitHeight;
+            transform.position = currentTransformPosition;
+            if(SitAnimation >= 1.05f)
+            {
+                SitAnimation = 1.2f;
+                transform.position = SitPositionObject.transform.position;
+                SitID = -1;
+                SitPositionObject = null;
+            }
+        }
+
 
         mouseSensitivity = PlayerPrefs.GetFloat("Sensitivity", 3);
 
@@ -323,7 +355,7 @@ public class PlayerController : MonoBehaviour
     // ---------------- ЕДИНАЯ СИСТЕМА ДВИЖЕНИЯ (CharacterController) ----------------
     void ProcessMovement()
     {
-        if (SitPositionObject != null)
+        if (SitID >= 0 || SitID == -2)
         {
             moveInput = Vector2.zero;
             currentSpeed = 0f;
@@ -469,29 +501,76 @@ public class PlayerController : MonoBehaviour
         float mx = lookInput.x * mouseSensitivity * Time.deltaTime;
         float my = lookInput.y * mouseSensitivity * Time.deltaTime;
 
+        float carTurnSpeed = currentCar != null ? Mathf.DeltaAngle(lastCarRotation.eulerAngles.y, currentCar.eulerAngles.y) : 0;
+
         xRotation -= my;
         xRotation = Mathf.Clamp(xRotation, -maxLookAngle, maxLookAngle);
 
         float tilt = 0;
         tiltSpeed = 4f;
 
-        if (mx > 0)
+        if (mx > 0 && mx < 4f)
         {
             tilt = -1;
-            if (currentZRotation > 0) tiltSpeed = 15f;
+            if (currentZRotation > 0) tiltSpeed = 7f;
         }
-        else if (mx < 0)
+        else if (mx > 3)
+        {
+            tilt = -1;
+            if (currentZRotation > 0) tiltSpeed = 12f;
+        }
+        else if (mx < 0 && mx > -4f)
         {
             tilt = 1;
-            if (currentZRotation < 0) tiltSpeed = 15f;
+            if (currentZRotation < 0) tiltSpeed = 7f;
+        }
+        else if (mx < -3)
+        {
+            tilt = 1;
+            if (currentZRotation < 0) tiltSpeed = 12f;
+        }
+
+        if(SitPositionObject != null)
+        {
+            if (carTurnSpeed < -2 && carTurnSpeed > -15)
+            {
+                tilt -= 1.2f;
+                tiltSpeed = 10f;
+            }
+            else if (carTurnSpeed < -14)
+            {
+                tilt += 2f;
+                tiltSpeed = 17f;
+            }
+            else if (carTurnSpeed > 2 && carTurnSpeed < 15)
+            {
+                tilt += 1.2f;
+                tiltSpeed = 10f;
+            }
+            else if (carTurnSpeed > 14)
+            {
+                tilt += 2f;
+                tiltSpeed = 17f;
+            }
         }
 
         if (Swim)
-            currentZRotation = Mathf.MoveTowards(currentZRotation, tilt * 30f, Time.deltaTime * tiltSpeed * 1.5f);
+            currentZRotation = Mathf.MoveTowards(currentZRotation, tilt * 15f, Time.deltaTime * tiltSpeed * 1.5f);
         else
-            currentZRotation = Mathf.MoveTowards(currentZRotation, tilt * 5f, Time.deltaTime * tiltSpeed);
+            currentZRotation = Mathf.MoveTowards(currentZRotation, tilt * 3f, Time.deltaTime * tiltSpeed);
 
         cameraPivot.localRotation = Quaternion.Euler(xRotation, 0, currentZRotation);
+
+        if (SitPositionObject != null)
+        {
+            float rotation = Mathf.DeltaAngle(SitPositionObject.transform.eulerAngles.y, transform.eulerAngles.y);
+
+            if (rotation + mx > 130f)
+                mx = 130f - rotation;
+            else if (rotation + mx < -130f)
+                mx = -130f - rotation;
+        }
+
         transform.Rotate(Vector3.up * mx);
     }
 
@@ -505,6 +584,40 @@ public class PlayerController : MonoBehaviour
         {
             isGrounded = Physics.CheckSphere(groundCheck.position, groundDistance, groundMask);
         }
+    }
+
+    void CheckCar()
+    {
+        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, groundDistance * 5, carMask) && isGrounded)
+        {
+            Transform car = hit.transform;
+
+            if (currentCar != car)
+            {
+                currentCar = car;
+                lastCarPosition = car.position;
+                carVelocity = Vector3.zero;
+                lastCarRotation = currentCar.rotation;
+            }
+        }
+        else if (isGrounded && currentCar != null)
+        {
+            currentCar = null;
+            carVelocity = Vector3.zero;
+        }
+
+        if (currentCar == null)
+            return;
+
+        Vector3 carMovement = currentCar.position - lastCarPosition;
+        carVelocity = carMovement / Time.deltaTime;
+        controller.Move(carMovement);
+
+        Quaternion rotationDelta = currentCar.rotation * Quaternion.Inverse(lastCarRotation);
+        transform.rotation = rotationDelta * transform.rotation;
+
+        lastCarRotation = currentCar.rotation;
+        lastCarPosition = currentCar.position;
     }
 
     void UpdateAnimation()

@@ -4,6 +4,7 @@ public class Sit : MonoBehaviour, IInteractable
 {
     public GameObject sitPosition;
     public int ID;
+    private bool isSitting = false;
 
 
 
@@ -14,6 +15,7 @@ public class Sit : MonoBehaviour, IInteractable
             PlayerController.Instance.SitPositionObject = sitPosition;
             PlayerController.Instance.SitID = ID;
             PlayerController.Instance.StartSitAnimation();
+            isSitting = true;
         }
     }
 
@@ -28,12 +30,15 @@ public class Sit : MonoBehaviour, IInteractable
 
     public string GetName()
     {
-        return "Управлять";
+        if(!isSitting)
+            return "Управлять";
+        else
+            return "null";
     }
 
     public bool GetLCM()
     {
-        return true;
+        return !isSitting;
     }
 
     public bool GetDestroyBuild(){return false;}
