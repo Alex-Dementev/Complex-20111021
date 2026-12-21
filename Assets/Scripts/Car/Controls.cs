@@ -15,6 +15,8 @@ public class Controls : MonoBehaviour
     private int OldMovePedalAnimatorState;
     private Quaternion StartWheelRotation;
     private float WheelAngle;
+    public CarPhysics CarPhysics;
+    public Collider collider;
 
 
 
@@ -42,6 +44,7 @@ public class Controls : MonoBehaviour
 
             MovePedalAnimator.CrossFade("InRight", 0.1f);
             OldMovePedalAnimatorState = 1;
+            CarPhysics.MoveInputForward = 1;
         }
         else if(moveInput.y < 0 && OldMovePedalAnimatorState != -1)
         {
@@ -50,6 +53,7 @@ public class Controls : MonoBehaviour
 
             StopPedalAnimator.CrossFade("InLeft", 0.1f);
             OldMovePedalAnimatorState = -1;
+            CarPhysics.MoveInputForward = -1;
         }
         else if(moveInput.y == 0 && OldMovePedalAnimatorState != 0)
         {
@@ -58,6 +62,7 @@ public class Controls : MonoBehaviour
             else if(OldMovePedalAnimatorState == -1)
                 StopPedalAnimator.CrossFade("OutLeft", 0.1f);
             OldMovePedalAnimatorState = 0;
+            CarPhysics.MoveInputForward = 0;
         }
 
         if(moveInput.x != 0)
@@ -71,6 +76,7 @@ public class Controls : MonoBehaviour
             WheelAngle = Mathf.MoveTowards(WheelAngle, 0f, 450f * Time.deltaTime);
 
         steeringWheel.localRotation = StartWheelRotation * Quaternion.Euler(0, 0, WheelAngle);
+        CarPhysics.MoveInputRight = WheelAngle / 8f;
     }
 
     void OnEnable()
@@ -90,5 +96,8 @@ public class Controls : MonoBehaviour
             CurrentSit = true;
         else
             CurrentSit = false;
+
+        if(id == -1)
+            collider.enabled = true;
     }
 }

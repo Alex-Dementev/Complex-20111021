@@ -5,6 +5,7 @@ public class Sit : MonoBehaviour, IInteractable
     public GameObject sitPosition;
     public int ID;
     public bool isSitting = false;
+    public Collider collider;
 
 
 
@@ -17,6 +18,7 @@ public class Sit : MonoBehaviour, IInteractable
             PlayerController.Instance.StartSitAnimation();
             CarSitEvent.CheckCarSitEvent(ID);
             isSitting = true;
+            collider.enabled = false;
         }
     }
 

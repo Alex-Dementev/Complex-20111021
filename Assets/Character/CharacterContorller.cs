@@ -238,7 +238,7 @@ public class PlayerController : MonoBehaviour
             transform.position = currentTransformPosition;
             transform.rotation = Quaternion.Lerp(StartSitRotation, SitPositionObject.transform.rotation, SitAnimation);
 
-            if(SitAnimation >= 1.05f)
+            if(SitAnimation >= 1.05f && SitID >= 0)
             {
                 SitAnimation = 1.2f;
                 transform.position = SitPositionObject.transform.position;
@@ -262,8 +262,10 @@ public class PlayerController : MonoBehaviour
             {
                 SitAnimation = 1.2f;
                 transform.position = SitPositionObject.transform.position;
+                transform.position = SitPositionObject.transform.position;
                 SitID = -1;
                 SitPositionObject = null;
+                CarSitEvent.CheckCarSitEvent(SitID);
             }
         }
 
