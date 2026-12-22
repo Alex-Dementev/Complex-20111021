@@ -5,8 +5,13 @@ public class CarPhysics : MonoBehaviour
 {
     public Transform[] Wheel;
     public WheelCollider[] WheelsCollider;
-    [HideInInspector] public float MoveInputForward;
+
+    [HideInInspector] public int MoveInputForward;
+    [HideInInspector] public bool BackVelosity;
     [HideInInspector] public float MoveInputRight;
+    [HideInInspector] public bool Engine;
+    [HideInInspector] public bool Stop;
+
     public Rigidbody CarRb;
 
 
@@ -30,8 +35,6 @@ public class CarPhysics : MonoBehaviour
             else
                 Wheel[i].SetPositionAndRotation(position, rotation * Quaternion.Euler(0, 90, 0));
         }
-
-        Debug.Log("fr:" + MoveInputForward);
     }
 
     void FixedUpdate()
@@ -41,25 +44,80 @@ public class CarPhysics : MonoBehaviour
 
     void MoveCar()
     {
+        if(!Engine)
+        {
+            int brakeTorqueStop = Stop ? 110000000 : 0;
+            for (int i = 0; i < 4; i++)
+            {
+                WheelsCollider[i].motorTorque = 0;
+                WheelsCollider[i].brakeTorque = brakeTorqueStop;
+            }
+            return;
+        }
+
+        
         WheelsCollider[2].steerAngle = MoveInputRight;
         WheelsCollider[3].steerAngle = MoveInputRight;
 
-        if(MoveInputForward != 0)
+        if(!BackVelosity)
         {
-            for (int i = 0; i < 2; i++)
+            if(MoveInputForward == 1)
             {
-                WheelsCollider[i].brakeTorque = 0;
-                WheelsCollider[i].motorTorque = MoveInputForward * 120000f;
+                for (int i = 0; i < 4; i++)
+                {
+                    WheelsCollider[i].brakeTorque = 0;
+                    WheelsCollider[i].motorTorque = 200000f;
+                }
+            }
+            else if (MoveInputForward == 0)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    WheelsCollider[i].motorTorque = 0;
+                    WheelsCollider[i].brakeTorque = 45000000f;
+                }
+            }
+            else if (MoveInputForward == -1)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    WheelsCollider[i].motorTorque = 0;
+                    WheelsCollider[i].brakeTorque = 85000000f;
+                }
+            }
+        }
+        else
+        {
+            if(MoveInputForward == 1)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    WheelsCollider[i].brakeTorque = 0;
+                    WheelsCollider[i].motorTorque = -140000f;
+                }
+            }
+            else if (MoveInputForward == 0)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    WheelsCollider[i].motorTorque = 0;
+                    WheelsCollider[i].brakeTorque = 50000000f;
+                }
+            }
+            else if (MoveInputForward == -1)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    WheelsCollider[i].motorTorque = 0;
+                    WheelsCollider[i].brakeTorque = 80000000f;
+                }
             }
         }
 
-        if (MoveInputForward == 0)
+        int brakeTorque = Stop ? 110000000 : 0;
+        for (int i = 0; i < 4; i++)
         {
-            for (int i = 0; i < 2; i++)
-            {
-                WheelsCollider[i].motorTorque = 0;
-                WheelsCollider[i].brakeTorque = 50000f;
-            }
+            WheelsCollider[i].brakeTorque = WheelsCollider[i].brakeTorque + brakeTorque;
         }
     }
 }

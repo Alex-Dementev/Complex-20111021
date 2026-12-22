@@ -17,6 +17,8 @@ public class Controls : MonoBehaviour
     private float WheelAngle;
     public CarPhysics CarPhysics;
     public Collider collider;
+    public GameObject Light;
+    public bool isLight;
 
 
 
