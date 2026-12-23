@@ -249,7 +249,7 @@ public class PlayerController : MonoBehaviour
         {
             transform.position = SitPositionObject.transform.position;
         }
-        else if(SitAnimation >= 0 && SitAnimation <= 1.1f && SitID == -2)
+        else if(SitAnimation >= 0 && SitAnimation <= 1.2f && SitID == -2)
         {
             SitAnimation += Time.deltaTime * 3f;
 
@@ -258,11 +258,13 @@ public class PlayerController : MonoBehaviour
             Vector3 currentTransformPosition = Vector3.Lerp(StartSitPosition, SitPositionObject.transform.position, SitAnimation);
             currentTransformPosition.y += SitHeight;
             transform.position = currentTransformPosition;
-            if(SitAnimation >= 1.05f)
+            Vector3 startRotation = StartSitRotation.eulerAngles;
+            transform.rotation = Quaternion.Euler(Mathf.LerpAngle(startRotation.x, 0f, SitAnimation), transform.eulerAngles.y, Mathf.LerpAngle(startRotation.z, 0f, SitAnimation));
+            if(SitAnimation >= 1f)
             {
                 SitAnimation = 1.2f;
                 transform.position = SitPositionObject.transform.position;
-                transform.position = SitPositionObject.transform.position;
+                transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
                 SitID = -1;
                 SitPositionObject = null;
                 CarSitEvent.CheckCarSitEvent(SitID);
@@ -694,11 +696,19 @@ public class PlayerController : MonoBehaviour
             return;
 
         Vector3 carMovement = currentCar.position - lastCarPosition;
+        if (SitID == -1)
+            carMovement.y = 0f;
         carVelocity = carMovement / Time.deltaTime;
         controller.Move(carMovement);
 
         Quaternion rotationDelta = currentCar.rotation * Quaternion.Inverse(lastCarRotation);
-        transform.rotation = rotationDelta * transform.rotation;
+        if (SitID >= 0)
+            transform.rotation = rotationDelta * transform.rotation;
+        else
+        {
+            float rotationY = Mathf.DeltaAngle(lastCarRotation.eulerAngles.y, currentCar.eulerAngles.y);
+            transform.Rotate(Vector3.up, rotationY, Space.World);
+        }
 
         lastCarRotation = currentCar.rotation;
         lastCarPosition = currentCar.position;

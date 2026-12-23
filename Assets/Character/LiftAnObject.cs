@@ -77,7 +77,7 @@ public class LiftAnObject : MonoBehaviour
 
         RaycastHit hit;
 
-        if (Physics.CapsuleCast(point1, point2, radius, direction, out hit, distance, ~LayerMask.GetMask("Player")))
+        if (Physics.CapsuleCast(point1, point2, radius, direction, out hit, distance, ~LayerMask.GetMask("Player", "Oxygen")))
         {
             IInteractable = hit.collider.GetComponent<IInteractable>();
 

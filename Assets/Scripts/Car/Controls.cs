@@ -34,10 +34,10 @@ public class Controls : MonoBehaviour
     }
     void Update()
     {
-        if(!CurrentSit)
-            return;
-
-        moveInput = moveAction.ReadValue<Vector2>();
+        if(CurrentSit)
+            moveInput = moveAction.ReadValue<Vector2>();
+        else
+            moveInput = new Vector2(0, 0);
 
         if(moveInput.y > 0 && OldMovePedalAnimatorState != 1)
         {
@@ -97,7 +97,10 @@ public class Controls : MonoBehaviour
         if(id == ID)
             CurrentSit = true;
         else
+        {
             CurrentSit = false;
+            Sit.isSitting = false;
+        }
 
         if(id == -1)
             collider.enabled = true;
