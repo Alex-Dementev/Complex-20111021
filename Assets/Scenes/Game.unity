@@ -5796,7 +5796,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e55a545b112dcb14ca231ef1ae80f130, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationToRevive
-  TransportLocation: {x: 15, y: 15, z: 15}
   TransformEmpty: {fileID: 345324991}
   PlayerController: {fileID: 874368387}
   IsABase: 1
@@ -18569,8 +18568,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0.16297913, z: -0.1621399}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1925605489}
+  m_Children: []
   m_Father: {fileID: 2133146547}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &569191196
@@ -18585,10 +18583,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e55a545b112dcb14ca231ef1ae80f130, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationToRevive
-  TransportLocation: {x: 15, y: 15, z: 15}
   TransformEmpty: {fileID: 569191195}
   PlayerController: {fileID: 874368387}
-  IsABase: 1
+  IsABase: 0
   BaseName: "\u041C\u0430\u0448\u0438\u043D\u0430"
 --- !u!65 &569191197
 BoxCollider:
@@ -18610,7 +18607,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 3, y: 2, z: 7}
-  m_Center: {x: 0, y: 1, z: 0.5}
+  m_Center: {x: 0, y: 1.7, z: 0.5}
 --- !u!1 &569580451
 GameObject:
   m_ObjectHideFlags: 0
@@ -24427,7 +24424,7 @@ WheelCollider:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 733033317}
   serializedVersion: 2
-  m_Center: {x: 0, y: 0.001, z: 0}
+  m_Center: {x: 0, y: 0.0005, z: 0}
   m_Radius: 0.0016
   m_SuspensionSpring:
     spring: 2500
@@ -29595,6 +29592,7 @@ MonoBehaviour:
   animator: {fileID: 330585548}
   isSprinting: 0
   RevivePosition: {x: 0, y: 0, z: 0}
+  BaseName: "\u0414\u043E\u043C \u0413\u0435\u0440\u043D\u043E\u043B\u044C\u0434\u0430"
   SitPositionObject: {fileID: 0}
   SitID: -1
   carMask:
@@ -30214,7 +30212,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e55a545b112dcb14ca231ef1ae80f130, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationToRevive
-  TransportLocation: {x: 15, y: 15, z: 15}
   TransformEmpty: {fileID: 891284928}
   PlayerController: {fileID: 874368387}
   IsABase: 1
@@ -38280,7 +38277,7 @@ WheelCollider:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1132382298}
   serializedVersion: 2
-  m_Center: {x: 0, y: 0.001, z: 0}
+  m_Center: {x: 0, y: 0.0005, z: 0}
   m_Radius: 0.0016
   m_SuspensionSpring:
     spring: 2500
@@ -102877,7 +102874,7 @@ WheelCollider:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1207529085}
   serializedVersion: 2
-  m_Center: {x: 0, y: 0.001, z: 0}
+  m_Center: {x: 0, y: 0.0005, z: 0}
   m_Radius: 0.0016
   m_SuspensionSpring:
     spring: 2500
@@ -116859,7 +116856,7 @@ WheelCollider:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1661699916}
   serializedVersion: 2
-  m_Center: {x: 0, y: 0.001, z: 0}
+  m_Center: {x: 0, y: 0.0005, z: 0}
   m_Radius: 0.0016
   m_SuspensionSpring:
     spring: 2500
@@ -117815,7 +117812,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e55a545b112dcb14ca231ef1ae80f130, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationToRevive
-  TransportLocation: {x: 15, y: 15, z: 15}
   TransformEmpty: {fileID: 736675460}
   PlayerController: {fileID: 874368387}
   IsABase: 1
@@ -119609,7 +119605,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e55a545b112dcb14ca231ef1ae80f130, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationToRevive
-  TransportLocation: {x: 15, y: 15, z: 15}
   TransformEmpty: {fileID: 1736827660}
   PlayerController: {fileID: 874368387}
   IsABase: 1
@@ -125382,37 +125377,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1924987960}
   m_CullTransparentMesh: 1
---- !u!1 &1925605488
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1925605489}
-  m_Layer: 6
-  m_Name: Revive
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1925605489
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1925605488}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.037391156, y: 1.28, z: -1.11}
-  m_LocalScale: {x: 0.06666667, y: 1, z: 0.06666667}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 569191195}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1926626699
 GameObject:
   m_ObjectHideFlags: 0

@@ -86,8 +86,7 @@ public class PlayerController : MonoBehaviour
 
     public Vector3 RevivePosition;
 
-    private string BaseName = "Дом Гернольда";
-    private bool Repetition;
+    public string BaseName = "";
 
     // Векторы внутренней инерции для плавания и воздуха
     private Vector3 currentMoveVelocity;
@@ -343,7 +342,7 @@ public class PlayerController : MonoBehaviour
         }
         else Systems.Oxygen?.Invoke(1f);
 
-        Systems.InAOxygen?.Invoke(InAOxygen(), BaseName, Repetition);
+        Systems.InAOxygen?.Invoke(InAOxygen());
     }
 
     void HandleSwimState()
@@ -766,31 +765,18 @@ public class PlayerController : MonoBehaviour
             controller.height + "|" + SitID;
         
         PlayerPrefs.SetString("playerData" + PlayerPrefs.GetInt("WorldIndex", 0), value);
+
+        PlayerPrefs.SetString("RevivePosition" + PlayerPrefs.GetInt("WorldIndex", 0), RevivePosition.x + "|" + RevivePosition.y + "|" + RevivePosition.z);
     }
 
     public bool InAOxygen()
     {
         if (controller == null) return false;
+
         Vector3 point1 = transform.position + Vector3.up * (controller.height / 2f - controller.radius);
         Vector3 point2 = transform.position - Vector3.up * (controller.height / 2f - controller.radius);
 
-        Collider[] colliders = Physics.OverlapCapsule(point1, point2, controller.radius, LayerMask.GetMask("Oxygen"));
-
-        foreach (Collider col in colliders)
-        {
-            LocationToRevive locationToRevive = col.GetComponent<LocationToRevive>();
-
-            if (locationToRevive != null)
-            {
-                if (BaseName == locationToRevive.BaseName) Repetition = true;
-                else Repetition = false;
-                BaseName = locationToRevive.BaseName;
-                return true;
-            }
-        }
-
-        BaseName = "";
-        return false;
+        return Physics.CheckCapsule(point1, point2, controller.radius, LayerMask.GetMask("Oxygen"));
     }
 
     public void Revive()

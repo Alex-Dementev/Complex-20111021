@@ -2,8 +2,6 @@ using UnityEngine;
 
 public class LocationToRevive : MonoBehaviour
 {
-    public Vector3 TransportLocation;
-    private bool InTrigger;
     public Transform TransformEmpty;
     public PlayerController PlayerController;
     public bool IsABase;
@@ -14,35 +12,28 @@ public class LocationToRevive : MonoBehaviour
         
     }
 
-    private void OnTriggerStay(Collider other)
+    private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
         {
-            InTrigger = true;
-
-            if(IsABase)
-            {
+            PlayerController.BaseName = BaseName;
+            Systems.LocationName?.Invoke(BaseName);
+            if (IsABase)
                 PlayerController.RevivePosition = TransformEmpty.position;
-            }
-        }
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
-        {
-            InTrigger = false;
         }
     }
 
     private void OnDestroy()
     {
-        TransportLocation = new Vector3(0, 0, 0);
-        PlayerController.RevivePosition = TransportLocation;
+        if(!IsABase)
+            return;
+        PlayerController.RevivePosition = new Vector3(0, 0, 0);
     }
 
     public void InOut()
     {
+        if(!IsABase)
+            return;
         PlayerController.RevivePosition = TransformEmpty.position;
         Debug.Log("Сохранение позиции для возрождения!");
     }

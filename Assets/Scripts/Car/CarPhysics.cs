@@ -18,7 +18,7 @@ public class CarPhysics : MonoBehaviour
 
     void Start()
     {
-        
+        CarRb.centerOfMass = new Vector3(0, -0.4f, 0);
     }
 
     void Update()
