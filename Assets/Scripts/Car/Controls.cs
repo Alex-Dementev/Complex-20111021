@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
 public class Controls : MonoBehaviour
@@ -19,6 +20,16 @@ public class Controls : MonoBehaviour
     public Collider collider;
     public GameObject Light;
     public bool isLight;
+    public Animator CarAnimatorUI;
+    public Text SpeedText;
+    public Rigidbody CarRB;
+    private bool OnSave;
+    private bool Load;
+    public float CurrentFuel;
+    public InputToCar LightInputToCar;
+    public InputToCar BackInputToCar;
+    public InputToCar EngineInputToCar;
+    public InputToCar StopInputToCar;
 
 
 
@@ -34,8 +45,22 @@ public class Controls : MonoBehaviour
     }
     void Update()
     {
+        if(CenterSpawnedObjects.Load)
+        {
+            if(!Load)
+                UpdateState();
+
+            if(!OnSave && PauseController.InvisibleOperations && Load)
+                UpdateSave();
+            else if(!PauseController.InvisibleOperations)
+                OnSave = false;
+        }
+
         if(CurrentSit)
+        {
             moveInput = moveAction.ReadValue<Vector2>();
+            SpeedText.text = (CarRB.linearVelocity.magnitude * 2).ToString("F0") + "км/ч";
+        }
         else
             moveInput = new Vector2(0, 0);
 
@@ -95,14 +120,61 @@ public class Controls : MonoBehaviour
     private void CheckCarSit(int id)
     {
         if(id == ID)
+        {
             CurrentSit = true;
+            CarAnimatorUI.CrossFade("Start", 0.2f);
+        }
         else
         {
             CurrentSit = false;
             Sit.isSitting = false;
+            CarAnimatorUI.CrossFade("End", 0.2f);
         }
 
         if(id == -1)
             collider.enabled = true;
     }
+
+
+    public void UpdateSave()
+    {
+        OnSave = true;
+
+        CenterSpawnedObjects.Instance.CarPosition[ID] = transform.position;
+        CenterSpawnedObjects.Instance.CarRotation[ID] = transform.eulerAngles;
+
+        CenterSpawnedObjects.Instance.CarVelocity[ID] = CarRB.linearVelocity;
+        CenterSpawnedObjects.Instance.CarAngularVelocity[ID] = CarRB.angularVelocity;
+
+        CenterSpawnedObjects.Instance.CarEngine[ID] = EngineInputToCar.Engine;
+        CenterSpawnedObjects.Instance.CarBack[ID] = BackInputToCar.Back;
+        CenterSpawnedObjects.Instance.CarStop[ID] = StopInputToCar.Stop;
+        CenterSpawnedObjects.Instance.CarLight[ID] = LightInputToCar.Light;
+        CenterSpawnedObjects.Instance.CarFuel[ID] = CurrentFuel;
+    }
+
+    public void UpdateState()
+    {
+        Load = true;
+
+        if(CenterSpawnedObjects.Instance.CarPosition[ID] == Vector3.zero)
+            return;
+        
+        transform.position = CenterSpawnedObjects.Instance.CarPosition[ID];
+        transform.eulerAngles = CenterSpawnedObjects.Instance.CarRotation[ID];
+
+        CarRB.linearVelocity = CenterSpawnedObjects.Instance.CarVelocity[ID];
+        CarRB.angularVelocity = CenterSpawnedObjects.Instance.CarAngularVelocity[ID];
+
+        EngineInputToCar.Engine = CenterSpawnedObjects.Instance.CarEngine[ID];
+        BackInputToCar.Back = CenterSpawnedObjects.Instance.CarBack[ID];
+        StopInputToCar.Stop = CenterSpawnedObjects.Instance.CarStop[ID];
+        LightInputToCar.Light = CenterSpawnedObjects.Instance.CarLight[ID];
+        CurrentFuel = CenterSpawnedObjects.Instance.CarFuel[ID];
+
+        EngineInputToCar.UpdateStatus();
+        BackInputToCar.UpdateStatus();
+        StopInputToCar.UpdateStatus();
+        LightInputToCar.UpdateStatus();
+    }   
 }

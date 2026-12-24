@@ -91,17 +91,15 @@ public class PlayerController : MonoBehaviour
     // Векторы внутренней инерции для плавания и воздуха
     private Vector3 currentMoveVelocity;
 
-    [HideInInspector] public GameObject SitPositionObject;
-    [HideInInspector] public int SitID = -1;
+    public static PlayerController Instance;
+
+    [Header("Car Check")]
+    public GameObject SitPositionObject;
+    public int SitID = -1;
     private float SitAnimation;
     private float SitHeight;
     private Vector3 StartSitPosition;
     private Quaternion StartSitRotation;
-
-    public static PlayerController Instance;
-
-
-    [Header("Car Check")]
     public LayerMask carMask;
     private Transform currentCar;
     private Vector3 lastCarPosition;
@@ -180,6 +178,8 @@ public class PlayerController : MonoBehaviour
             {
                 SitAnimation = 1.2f;
                 CarSitEvent.CheckCarSitEvent(SitID);
+                transform.position = SitPositionObject.transform.position;
+                transform.rotation = SitPositionObject.transform.rotation;
             }
         }
 
@@ -226,7 +226,7 @@ public class PlayerController : MonoBehaviour
         ProcessMovement();
 
 
-        if (SitPositionObject != null && SitAnimation >= 0 && SitAnimation <= 1.1f && SitID != -2)
+        if (SitPositionObject != null && SitAnimation >= 0 && SitAnimation <= 1.2f && SitID != -2)
         {
             SitAnimation += Time.deltaTime * 1.5f;
 
@@ -239,7 +239,7 @@ public class PlayerController : MonoBehaviour
 
             if(SitAnimation >= 1.05f && SitID >= 0)
             {
-                SitAnimation = 1.2f;
+                SitAnimation = 1.3f;
                 transform.position = SitPositionObject.transform.position;
                 transform.rotation = SitPositionObject.transform.rotation;
             }
@@ -247,6 +247,9 @@ public class PlayerController : MonoBehaviour
         else if(SitAnimation >= 1.1f && SitID >= 0)
         {
             transform.position = SitPositionObject.transform.position;
+            Vector3 rotation = transform.eulerAngles;
+            rotation.z = SitPositionObject.transform.eulerAngles.z;
+            transform.eulerAngles = rotation;
         }
         else if(SitAnimation >= 0 && SitAnimation <= 1.2f && SitID == -2)
         {
@@ -261,7 +264,7 @@ public class PlayerController : MonoBehaviour
             transform.rotation = Quaternion.Euler(Mathf.LerpAngle(startRotation.x, 0f, SitAnimation), transform.eulerAngles.y, Mathf.LerpAngle(startRotation.z, 0f, SitAnimation));
             if(SitAnimation >= 1f)
             {
-                SitAnimation = 1.2f;
+                SitAnimation = 1.3f;
                 transform.position = SitPositionObject.transform.position;
                 transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
                 SitID = -1;
@@ -673,19 +676,22 @@ public class PlayerController : MonoBehaviour
 
     void CheckCar()
     {
-        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, groundDistance * 5, carMask) && isGrounded)
+        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, groundDistance * 5, carMask))
         {
-            Transform car = hit.transform;
-
-            if (currentCar != car)
+            if(isGrounded || SitID >= 0)
             {
-                currentCar = car;
-                lastCarPosition = car.position;
-                carVelocity = Vector3.zero;
-                lastCarRotation = currentCar.rotation;
+                Transform car = hit.transform;
+
+                if (currentCar != car)
+                {
+                    currentCar = car;
+                    lastCarPosition = car.position;
+                    carVelocity = Vector3.zero;
+                    lastCarRotation = currentCar.rotation;
+                }
             }
         }
-        else if (isGrounded && currentCar != null)
+        else if (isGrounded && currentCar != null || SitID >= 0 && currentCar != null)
         {
             currentCar = null;
             carVelocity = Vector3.zero;
@@ -781,6 +787,14 @@ public class PlayerController : MonoBehaviour
 
     public void Revive()
     {
+        if(SitID != -1)
+        {
+            SitAnimation = 1.3f;
+            transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+            SitID = -1;
+            SitPositionObject = null;
+            CarSitEvent.CheckCarSitEvent(SitID);
+        }
         controller.enabled = false;
         if (RevivePosition != Vector3.zero) transform.position = RevivePosition;
         else transform.position = new Vector3(143, 26.5f, 210);

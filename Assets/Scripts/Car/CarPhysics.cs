@@ -74,7 +74,7 @@ public class CarPhysics : MonoBehaviour
                 for (int i = 0; i < 4; i++)
                 {
                     WheelsCollider[i].motorTorque = 0;
-                    WheelsCollider[i].brakeTorque = 4500000f;
+                    WheelsCollider[i].brakeTorque = 0;
                 }
             }
             else if (MoveInputForward == -1)
@@ -101,7 +101,7 @@ public class CarPhysics : MonoBehaviour
                 for (int i = 0; i < 4; i++)
                 {
                     WheelsCollider[i].motorTorque = 0;
-                    WheelsCollider[i].brakeTorque = 5000000f;
+                    WheelsCollider[i].brakeTorque = 0;
                 }
             }
             else if (MoveInputForward == -1)

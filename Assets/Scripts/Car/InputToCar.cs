@@ -12,10 +12,10 @@ public class InputToCar : MonoBehaviour, IInteractable
     public CarPhysics CarPhysics;
     public Controls Controls;
 
-    private bool Back;
-    private bool Light;
-    private bool Engine;
-    private bool Stop;
+    [HideInInspector] public bool Back;
+    [HideInInspector] public bool Light;
+    [HideInInspector] public bool Engine;
+    [HideInInspector] public bool Stop;
 
 
 
@@ -61,6 +61,51 @@ public class InputToCar : MonoBehaviour, IInteractable
                 Animator.CrossFade("off", 0.2f);
             else
                 Animator.CrossFade("on", 0.2f);
+        }
+
+        if(!Controls.isLight || !CarPhysics.Engine)
+            Controls.Light.SetActive(false);
+        else
+            Controls.Light.SetActive(true);
+    }
+
+    public void UpdateStatus()
+    {
+        if(isLight)
+        {
+            Controls.isLight = Light;
+
+            if(!Light)
+                Animator.Play("on", 0, 1f);
+            else
+                Animator.Play("off", 0, 1f);
+        }
+        else if(isEngine)
+        {
+            CarPhysics.Engine = Engine;
+
+            if(!Engine)
+                Animator.Play("on", 0, 1f);
+            else
+                Animator.Play("off", 0, 1f);
+        }
+        else if(isBack)
+        {
+            CarPhysics.BackVelosity = Back;
+
+            if(!Back)
+                Animator.Play("Forward", 0, 1f);
+            else
+                Animator.Play("Back", 0, 1f);
+        }
+        else if(isStop)
+        {
+            CarPhysics.Stop = Stop;
+
+            if(!Stop)
+                Animator.Play("off", 0, 1f);
+            else
+                Animator.Play("on", 0, 1f);
         }
 
         if(!Controls.isLight || !CarPhysics.Engine)

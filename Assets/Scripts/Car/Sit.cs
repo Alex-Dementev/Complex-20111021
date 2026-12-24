@@ -22,10 +22,22 @@ public class Sit : MonoBehaviour, IInteractable
         }
     }
 
-    void Start()
+    void OnEnable()
     {
-        if(PlayerController.Instance.SitID == ID)
+        CarSitEvent.CheckCarSitEvent += CheckCarSit;
+    }
+    void OnDisable()
+    {
+        CarSitEvent.CheckCarSitEvent -= CheckCarSit;
+    }
+    private void CheckCarSit(int id)
+    {
+        if(id == ID)
+        {
+            isSitting = true;
+            collider.enabled = false;
             PlayerController.Instance.SitPositionObject = sitPosition;
+        }
     }
 
 

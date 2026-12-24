@@ -28,6 +28,18 @@ public class CenterSpawnedObjects : MonoBehaviour
     public int[][] ResourcesItemsButteryID = new int[5000][]; //зубчатый массив построек
     public Vector3[] EnemyPoint = new Vector3[2000]; //общие вращения
 
+    public Vector3[] CarPosition = new Vector3[100];
+    public Vector3[] CarRotation = new Vector3[100];
+    public Vector3[] CarVelocity = new Vector3[100];
+    public Vector3[] CarAngularVelocity = new Vector3[100];
+
+    public bool[] CarEngine = new bool[100];
+    public bool[] CarBack = new bool[100];
+    public bool[] CarStop = new bool[100];
+    public bool[] CarLight = new bool[100];
+
+    public float[] CarFuel = new float[100];
+
 
     public static bool Load;
 
@@ -145,6 +157,40 @@ public class CenterSpawnedObjects : MonoBehaviour
         }
         sb.Append('\n');  
 
+        // 12. Позиции машин
+        SaveCarVectors(sb, CarPosition);
+
+        // 13. Повороты машин
+        SaveCarVectors(sb, CarRotation);
+
+        // 14. Скорости машин
+        SaveCarVectors(sb, CarVelocity);
+
+        // 15. Угловые скорости машин
+        SaveCarVectors(sb, CarAngularVelocity);
+
+        // 16. Двигатели
+        sb.Append(string.Join("|", CarEngine)).Append('\n');
+
+        // 17. Передачи
+        sb.Append(string.Join("|", CarBack)).Append('\n');
+
+        // 18. Ручники
+        sb.Append(string.Join("|", CarStop)).Append('\n');
+
+        // 19. Фары
+        sb.Append(string.Join("|", CarLight)).Append('\n');
+
+        // 20. Топливо
+        for (int i = 0; i < CarFuel.Length; i++)
+        {
+            sb.Append(CarFuel[i].ToString(CultureInfo.InvariantCulture));
+
+            if (i < CarFuel.Length - 1)
+                sb.Append("|");
+        }
+        sb.Append('\n');
+
         try
         {
             File.WriteAllText(tempPath, sb.ToString());
@@ -162,6 +208,23 @@ public class CenterSpawnedObjects : MonoBehaviour
         {
             if (File.Exists(tempPath)) File.Delete(tempPath);
         }
+    }
+
+    private void SaveCarVectors(StringBuilder sb, Vector3[] array)
+    {
+        for (int i = 0; i < array.Length; i++)
+        {
+            Vector3 v = array[i];
+
+            sb.Append(v.x.ToString(CultureInfo.InvariantCulture)).Append(';')
+            .Append(v.y.ToString(CultureInfo.InvariantCulture)).Append(';')
+            .Append(v.z.ToString(CultureInfo.InvariantCulture));
+
+            if (i < array.Length - 1)
+                sb.Append("|");
+        }
+
+        sb.Append('\n');
     }
 
     public void LoadAllResourcesData()
@@ -189,7 +252,7 @@ public class CenterSpawnedObjects : MonoBehaviour
 
         string[] lines = File.ReadAllLines(path);
         
-        if (lines.Length < 11) 
+        if (lines.Length < 20) 
             return;
 
         // --- 1. Парсинг IDs ---
@@ -373,7 +436,7 @@ public class CenterSpawnedObjects : MonoBehaviour
         string[] pointSplit = lines[11].Split('|');
         for (int i = 0; i < EnemyPoint.Length; i++)
         {
-            if (i < pointSplit.Length && !string.IsNullOrEmpty(posSplit[i]))
+            if (i < pointSplit.Length && !string.IsNullOrEmpty(pointSplit[i]))
             {
                 string[] xyz = pointSplit[i].Split(';');
                 if (xyz.Length >= 3)
@@ -388,9 +451,80 @@ public class CenterSpawnedObjects : MonoBehaviour
             }
             else EnemyPoint[i] = Vector3.zero;
         }
+
+        // 12–15. Физика машин
+        if (lines.Length > 12)
+            LoadCarVectors(lines[12], CarPosition);
+
+        if (lines.Length > 13)
+            LoadCarVectors(lines[13], CarRotation);
+
+        if (lines.Length > 14)
+            LoadCarVectors(lines[14], CarVelocity);
+
+        if (lines.Length > 15)
+            LoadCarVectors(lines[15], CarAngularVelocity);
+
+        // 16–19. Состояния машин
+        if (lines.Length > 16)
+            LoadCarBools(lines[16], CarEngine);
+
+        if (lines.Length > 17)
+            LoadCarBools(lines[17], CarBack);
+
+        if (lines.Length > 18)
+            LoadCarBools(lines[18], CarStop);
+
+        if (lines.Length > 19)
+            LoadCarBools(lines[19], CarLight);
+
+        // 20. Топливо
+        if (lines.Length > 20)
+        {
+            string[] fuelSplit = lines[20].Split('|');
+
+            for (int i = 0; i < CarFuel.Length && i < fuelSplit.Length; i++)
+            {
+                float.TryParse(
+                    fuelSplit[i],
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out CarFuel[i]
+                );
+            }
+        }
         
         Load = true;
         
         Debug.Log($"CSO: Данные успешно восстановлены");
+    }
+
+    private void LoadCarVectors(string line, Vector3[] array)
+    {
+        string[] split = line.Split('|');
+
+        for (int i = 0; i < array.Length && i < split.Length; i++)
+        {
+            string[] xyz = split[i].Split(';');
+
+            if (xyz.Length >= 3)
+            {
+                array[i] = new Vector3(
+                    float.Parse(xyz[0], CultureInfo.InvariantCulture),
+                    float.Parse(xyz[1], CultureInfo.InvariantCulture),
+                    float.Parse(xyz[2], CultureInfo.InvariantCulture)
+                );
+            }
+        }
+    }
+
+    private void LoadCarBools(string line, bool[] array)
+    {
+        string[] split = line.Split('|');
+
+        for (int i = 0; i < array.Length && i < split.Length; i++)
+        {
+            bool.TryParse(split[i], out array[i]);
+        }
     }
 }
