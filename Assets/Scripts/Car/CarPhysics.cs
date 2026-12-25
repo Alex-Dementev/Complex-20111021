@@ -50,6 +50,8 @@ public class CarPhysics : MonoBehaviour
 
         if(!BackVelosity)
         {
+            Controls.EngineBackAS.volume = Mathf.MoveTowards(Controls.EngineBackAS.volume, 0, Time.unscaledDeltaTime /3);
+
             if(MoveInputForward == 1)
             {
                 for (int i = 0; i < 4; i++)
@@ -60,24 +62,28 @@ public class CarPhysics : MonoBehaviour
                         {
                             WheelsCollider[i].brakeTorque = 500000;
                             WheelsCollider[i].motorTorque = 0;
+                            Controls.EngineForwardAS.volume = Mathf.MoveTowards(Controls.EngineForwardAS.volume, 0, Time.unscaledDeltaTime /3);
                         }
                         else if(Controls.CurrentFuel <= 1)
                         {
                             WheelsCollider[i].brakeTorque = 0;
                             WheelsCollider[i].motorTorque = 5000f;
-                            Controls.CurrentFuel -= Time.deltaTime * 0.002f;
+                            Controls.CurrentFuel -= Time.unscaledDeltaTime /3 * 0.002f;
+                            Controls.EngineForwardAS.volume = Mathf.MoveTowards(Controls.EngineForwardAS.volume, Controls.CurrentVolume / 1.4f, Time.unscaledDeltaTime /3);
                         }
                         else
                         {
                             WheelsCollider[i].brakeTorque = 0;
                             WheelsCollider[i].motorTorque = 15000f;
-                            Controls.CurrentFuel -= Time.deltaTime * 0.006f;
+                            Controls.CurrentFuel -= Time.unscaledDeltaTime /3 * 0.006f;
+                            Controls.EngineForwardAS.volume = Mathf.MoveTowards(Controls.EngineForwardAS.volume, Controls.CurrentVolume, Time.unscaledDeltaTime /3);
                         }
                     }
                     else
                     {
                         WheelsCollider[i].brakeTorque = 500000;
                         WheelsCollider[i].motorTorque = 0;
+                        Controls.EngineForwardAS.volume = Mathf.MoveTowards(Controls.EngineForwardAS.volume, 0, Time.unscaledDeltaTime /3);
                     }
                 }
             }
@@ -87,6 +93,7 @@ public class CarPhysics : MonoBehaviour
                 {
                     WheelsCollider[i].motorTorque = 0;
                     WheelsCollider[i].brakeTorque = 500000;
+                    Controls.EngineForwardAS.volume = Mathf.MoveTowards(Controls.EngineForwardAS.volume, 0, Time.unscaledDeltaTime /3);
                 }
             }
             else if (MoveInputForward == -1)
@@ -95,11 +102,14 @@ public class CarPhysics : MonoBehaviour
                 {
                     WheelsCollider[i].motorTorque = 0;
                     WheelsCollider[i].brakeTorque = 8500000f;
+                    Controls.EngineForwardAS.volume = Mathf.MoveTowards(Controls.EngineForwardAS.volume, 0, Time.unscaledDeltaTime /3);
                 }
             }
         }
         else
         {
+            Controls.EngineForwardAS.volume = Mathf.MoveTowards(Controls.EngineForwardAS.volume, 0, Time.unscaledDeltaTime /3);
+
             if(MoveInputForward == 1)
             {
                 for (int i = 0; i < 4; i++)
@@ -110,24 +120,28 @@ public class CarPhysics : MonoBehaviour
                         {
                             WheelsCollider[i].brakeTorque = 500000;
                             WheelsCollider[i].motorTorque = 0;
+                            Controls.EngineBackAS.volume = Mathf.MoveTowards(Controls.EngineBackAS.volume, 0, Time.unscaledDeltaTime /3);
                         }
                         else if(Controls.CurrentFuel <= 1)
                         {
                             WheelsCollider[i].brakeTorque = 0;
                             WheelsCollider[i].motorTorque = -2500f;
-                            Controls.CurrentFuel -= Time.deltaTime * 0.0015f;
+                            Controls.CurrentFuel -= Time.unscaledDeltaTime /3 * 0.0015f;
+                            Controls.EngineBackAS.volume = Mathf.MoveTowards(Controls.EngineBackAS.volume, Controls.CurrentVolume / 1.4f, Time.unscaledDeltaTime /3);
                         }
                         else
                         {
                             WheelsCollider[i].brakeTorque = 0;
                             WheelsCollider[i].motorTorque = -8000f;
-                            Controls.CurrentFuel -= Time.deltaTime * 0.0045f;
+                            Controls.CurrentFuel -= Time.unscaledDeltaTime /3 * 0.0045f;
+                            Controls.EngineBackAS.volume = Mathf.MoveTowards(Controls.EngineBackAS.volume, Controls.CurrentVolume, Time.unscaledDeltaTime /3);
                         }
                     }
                     else
                     {
                         WheelsCollider[i].brakeTorque = 500000;
                         WheelsCollider[i].motorTorque = 0;
+                        Controls.EngineBackAS.volume = Mathf.MoveTowards(Controls.EngineBackAS.volume, 0, Time.unscaledDeltaTime /3);
                     }
                 }
             }
@@ -137,6 +151,7 @@ public class CarPhysics : MonoBehaviour
                 {
                     WheelsCollider[i].motorTorque = 0;
                     WheelsCollider[i].brakeTorque = 500000;
+                    Controls.EngineBackAS.volume = Mathf.MoveTowards(Controls.EngineBackAS.volume, 0, Time.unscaledDeltaTime /3);
                 }
             }
             else if (MoveInputForward == -1)
@@ -145,6 +160,7 @@ public class CarPhysics : MonoBehaviour
                 {
                     WheelsCollider[i].motorTorque = 0;
                     WheelsCollider[i].brakeTorque = 8000000f;
+                    Controls.EngineBackAS.volume = Mathf.MoveTowards(Controls.EngineBackAS.volume, 0, Time.unscaledDeltaTime /3);
                 }
             }
         }

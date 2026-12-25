@@ -34,6 +34,14 @@ public class Controls : MonoBehaviour
     public InputToCar EngineInputToCar;
     public InputToCar StopInputToCar;
 
+    public AudioSource EngineIdleAS;
+    public AudioSource EngineForwardAS;
+    public AudioSource EngineBackAS;
+    public AudioSource WheelsAS;
+    [HideInInspector] public float CurrentVolume;
+    private bool Paused;
+
+
 
 
     void Awake()
@@ -45,9 +53,42 @@ public class Controls : MonoBehaviour
     {
         ID = Sit.ID;
         StartWheelRotation = steeringWheel.localRotation;
+
+        WheelsAS.velocityUpdateMode = AudioVelocityUpdateMode.Dynamic;
+        EngineBackAS.velocityUpdateMode = AudioVelocityUpdateMode.Dynamic;
+        EngineForwardAS.velocityUpdateMode = AudioVelocityUpdateMode.Dynamic;
+        EngineIdleAS.velocityUpdateMode = AudioVelocityUpdateMode.Dynamic;
     }
     void Update()
     {
+        CurrentVolume = AudioManager.Instance.MoveTowardsFloatSound;
+        WheelsAS.volume = CurrentVolume;
+
+        if(EngineIdleAS.volume == 0 && PauseController.IsActive)
+        {
+            WheelsAS.Pause();
+            EngineBackAS.Pause();
+            EngineForwardAS.Pause();
+            EngineIdleAS.Pause();
+            Paused = true;
+        }
+        else if(PauseController.IsActive)
+        {
+            WheelsAS.volume = Mathf.MoveTowards(WheelsAS.volume, 0, Time.unscaledDeltaTime * 1.5f);
+            EngineBackAS.volume = Mathf.MoveTowards(EngineBackAS.volume, 0, Time.unscaledDeltaTime * 1.5f);
+            EngineForwardAS.volume = Mathf.MoveTowards(EngineForwardAS.volume, 0, Time.unscaledDeltaTime * 1.5f);
+            EngineIdleAS.volume = Mathf.MoveTowards(EngineIdleAS.volume, 0, Time.unscaledDeltaTime * 1.5f);
+        }
+        else if(Paused)
+        {
+            Paused = false;
+            WheelsAS.UnPause();
+            EngineBackAS.UnPause();
+            EngineForwardAS.UnPause();
+            EngineIdleAS.UnPause();
+        }
+
+
         if(CenterSpawnedObjects.Load)
         {
             if(!Load)
@@ -61,7 +102,11 @@ public class Controls : MonoBehaviour
 
         if(CurrentFuel >= 0.005f && EngineInputToCar.Engine)
         {
-            CurrentFuel -= Time.deltaTime * 0.008f;
+            if(CurrentVolume < EngineIdleAS.volume)
+                EngineIdleAS.volume = CurrentVolume;
+            EngineIdleAS.volume = Mathf.MoveTowards(EngineIdleAS.volume, CurrentVolume / 1.2f, Time.unscaledDeltaTime / 2.5f);
+
+            CurrentFuel -= Time.unscaledDeltaTime * 0.008f;
 
             if(FuelZero)
             {
@@ -69,8 +114,12 @@ public class Controls : MonoBehaviour
                 LightInputToCar.UpdateStatus();
             }
         }
-        else
+        else if(CurrentFuel <= 0f)
         {
+            if(CurrentVolume < EngineIdleAS.volume)
+                EngineIdleAS.volume = CurrentVolume;
+            EngineIdleAS.volume = Mathf.MoveTowards(EngineIdleAS.volume, 0, Time.unscaledDeltaTime / 1.5f);
+
             CurrentFuel = 0;
 
             if(!FuelZero)
@@ -78,6 +127,12 @@ public class Controls : MonoBehaviour
                 FuelZero = true;
                 LightInputToCar.UpdateStatus();
             }
+        }
+        else
+        {
+            if(CurrentVolume < EngineIdleAS.volume)
+                EngineIdleAS.volume = CurrentVolume;
+            EngineIdleAS.volume = Mathf.MoveTowards(EngineIdleAS.volume, 0, Time.unscaledDeltaTime / 1.5f);
         }
 
         if(CurrentSit)

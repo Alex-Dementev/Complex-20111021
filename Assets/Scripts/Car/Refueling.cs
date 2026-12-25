@@ -52,7 +52,6 @@ public class Refueling : MonoBehaviour, IInteractable
             }
 
             Distance = Vector3.Distance(HandledObject.transform.position, HandledSpawnObject.position);
-            Debug.Log(Distance);
             if(Distance >= 3.3f)
                 Started = false;
 

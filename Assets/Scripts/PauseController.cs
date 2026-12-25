@@ -112,7 +112,7 @@ public class PauseController : MonoBehaviour
         if(IsActive)
         {
             PauseAnimator.Play("Close");
-            AudioManager.Instance.PauseContinue(false);
+            AudioManager.Instance.PauseContinue(true);
 
             if(!InventoryPanel.Instance.IsActive && !Crafts.Instance.IsActive)
                 Speed = 1;

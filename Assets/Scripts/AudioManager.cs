@@ -19,7 +19,7 @@ public class AudioManager : MonoBehaviour
     private float SongVolumeFloat;
     private float OldSoundVolumeFloat;
     private float OldSongVolumeFloat;
-    private float MoveTowardsFloatSound;
+    public float MoveTowardsFloatSound;
     private float MoveTowardsFloatSong;
     private float MaxVelositySound;
     private float MaxVelositySong;
@@ -33,8 +33,6 @@ public class AudioManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        Instance = this;
-
         SoundVolumeFloat = PlayerPrefs.GetFloat("SoundVolume", 0.5f);
         SongVolumeFloat = PlayerPrefs.GetFloat("SongVolume", 0.35f);
         OldSongVolumeFloat = SongVolumeFloat;
@@ -50,6 +48,11 @@ public class AudioManager : MonoBehaviour
 
         Song.clip = SongClips[Random.Range(0, 2)];
         Song.Play();
+    }
+
+    void Awake()
+    {
+        Instance = this;
     }
 
     // Update is called once per frame
