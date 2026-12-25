@@ -168,6 +168,10 @@ public class ChargeButteriesBase : MonoBehaviour, IInteractable
 
         Destroy(gameObject);
     }
+    public void RelaseRightClick()
+    {
+        
+    }
 
     public string GetName()
     {
@@ -265,6 +269,7 @@ public class ChargeButteriesBase : MonoBehaviour, IInteractable
         else
             LiftAnObject.Instance.StartTrableAnimator("Этот предмет не подходит");
     }
+    public void RelaseLeftClick(){}
 
     void Start()
     {

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 public class HandItemSpawner : MonoBehaviour
 {
     private int OldIndex = -1;
-    private GameObject Object;
+    [HideInInspector] public GameObject Object;
     public AllID AllID;
     public Transform HandPoint;
     public static bool ActiveItem;

@@ -155,6 +155,7 @@ public class RefillOxygen : MonoBehaviour, IInteractable
 
         Destroy(gameObject);
     }
+    public void RelaseRightClick(){}
 
     public string GetName()
     {
@@ -233,6 +234,7 @@ public class RefillOxygen : MonoBehaviour, IInteractable
             Debug.Log("Этот предмет не подходит!");
         }
     }
+    public void RelaseLeftClick(){}
 
     void Start()
     {

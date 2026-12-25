@@ -229,8 +229,7 @@
                     QuickAccessSliderSlots[Index].gameObject.SetActive(false);
                 if(AllID.SliderTypes[IndexSlots[Index]] != 0 && !QuickAccessSliderSlots[Index].gameObject.activeSelf)
                     QuickAccessSliderSlots[Index].gameObject.SetActive(true);
-
-                if(QuickAccessSliderSlots[Index].gameObject.activeSelf && AllID.Settings[IndexSlots[Index]] > 12)
+                if(QuickAccessSliderSlots[Index].gameObject.activeSelf && IndexSlots[Index] < AllID.Ballons || IndexSlots[Index] >= AllID.Backpack)
                 {
                     QuickAccessSliderSlots[Index].maxValue = AllID.Settings[IndexSlots[Index]];
                     QuickAccessSliderSlots[Index].value = SettingsSlots[Index];
@@ -240,6 +239,8 @@
                     QuickAccessFillSliderSlots[Index].color = new Color(0f, 130f/255f, 170f/255f);
                 else if(AllID.SliderTypes[IndexSlots[Index]] == 2)
                     QuickAccessFillSliderSlots[Index].color = new Color(165f/255f, 165f/255f, 0); 
+                else if(AllID.SliderTypes[IndexSlots[Index]] == 3)
+                    QuickAccessFillSliderSlots[Index].color = new Color(193f/255f, 108f/255f, 0); 
             }
         }
         public void UpplySlots(int Index)
@@ -270,7 +271,7 @@
                 if(AllID.SliderTypes[IndexSlots[Index]] != 0 && !SlidersSlots[Index].gameObject.activeSelf)
                     SlidersSlots[Index].gameObject.SetActive(true);
 
-                if(SlidersSlots[Index].gameObject.activeSelf && AllID.Settings[IndexSlots[Index]] > 12)
+                if(SlidersSlots[Index].gameObject.activeSelf && IndexSlots[Index] < AllID.Ballons || IndexSlots[Index] >= AllID.Backpack)
                 {
                     SlidersSlots[Index].maxValue = AllID.Settings[IndexSlots[Index]];
                     SlidersSlots[Index].value = SettingsSlots[Index];
@@ -280,6 +281,8 @@
                     FillSlidersSlots[Index].color = new Color(0, 130f/255f, 170f/255f);
                 else if(AllID.SliderTypes[IndexSlots[Index]] == 2)
                     FillSlidersSlots[Index].color = new Color(165f/255f, 165f/255f, 0); 
+                else if(AllID.SliderTypes[IndexSlots[Index]] == 3)
+                    FillSlidersSlots[Index].color = new Color(193f/255f, 108f/255f, 0);
             }
         }
 
@@ -490,7 +493,7 @@
                     else if(AllID.Settings[IndexSlots[Index]] >= 13)
                         Description.text = AllID.Descriptions[IndexSlots[Index]] + ".\n" + AllID.SettingsStrings[IndexSlots[Index]] + ": " + (int)SettingsSlots[Index] + "/" + AllID.Settings[IndexSlots[Index]];
                     else if(AllID.Settings[IndexSlots[Index]] > 0f)
-                        Description.text = AllID.Descriptions[IndexSlots[Index]] + ".\n" + AllID.SettingsStrings[IndexSlots[Index]] + ": " + SettingsSlots[Index];
+                        Description.text = AllID.Descriptions[IndexSlots[Index]] + ".\n" + AllID.SettingsStrings[IndexSlots[Index]] + ": " + (int)SettingsSlots[Index];
                     else
                         Description.text = AllID.Descriptions[IndexSlots[Index]];
 

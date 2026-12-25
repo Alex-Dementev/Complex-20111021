@@ -15,8 +15,10 @@ public class Up : MonoBehaviour, IInteractable
             PlayerController.Instance.StartSitAnimation();
         }
     }
+    public void RelaseLeftClick(){}
 
     public void RightClick(){}
+    public void RelaseRightClick(){}
 
     public string GetName()
     {

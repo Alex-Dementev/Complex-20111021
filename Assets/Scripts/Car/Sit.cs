@@ -21,6 +21,7 @@ public class Sit : MonoBehaviour, IInteractable
             collider.enabled = false;
         }
     }
+    public void RelaseLeftClick(){}
 
     void OnEnable()
     {
@@ -42,6 +43,7 @@ public class Sit : MonoBehaviour, IInteractable
 
 
     public void RightClick(){}
+    public void RelaseRightClick(){}
 
     public string GetName()
     {

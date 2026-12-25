@@ -63,11 +63,12 @@ public class InputToCar : MonoBehaviour, IInteractable
                 Animator.CrossFade("on", 0.2f);
         }
 
-        if(!Controls.isLight || !CarPhysics.Engine)
+        if(!Controls.isLight || !CarPhysics.Engine || Controls.CurrentFuel <= 0.005f)
             Controls.Light.SetActive(false);
         else
             Controls.Light.SetActive(true);
     }
+    public void RelaseLeftClick(){}
 
     public void UpdateStatus()
     {
@@ -108,7 +109,7 @@ public class InputToCar : MonoBehaviour, IInteractable
                 Animator.Play("on", 0, 1f);
         }
 
-        if(!Controls.isLight || !CarPhysics.Engine)
+        if(!Controls.isLight || !CarPhysics.Engine || Controls.CurrentFuel <= 0.005f)
             Controls.Light.SetActive(false);
         else
             Controls.Light.SetActive(true);
@@ -116,6 +117,7 @@ public class InputToCar : MonoBehaviour, IInteractable
 
 
     public void RightClick(){}
+    public void RelaseRightClick(){}
 
     public string GetName()
     {

@@ -139,6 +139,10 @@ public class BackGroundObjects : MonoBehaviour, IInteractable
 
         Destroy(gameObject);
     }
+    public void RelaseRightClick()
+    {
+        
+    }
 
     public string GetName()
     {
@@ -155,7 +159,8 @@ public class BackGroundObjects : MonoBehaviour, IInteractable
         return DestroyBuild;
     }
 
-    public void LeftClick() {}
+    public void LeftClick(){}
+    public void RelaseLeftClick(){}
 
     void Start()
     {

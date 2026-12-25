@@ -215,6 +215,10 @@ public class Closet : MonoBehaviour, IInteractable
 
         Destroy(gameObject);
     }
+    public void RelaseRightClick()
+    {
+        
+    }
 
     public string GetName()
     {
@@ -238,6 +242,7 @@ public class Closet : MonoBehaviour, IInteractable
         EditableClosetText.Instance.Closet = this;
         EditableClosetText.Instance.input.text = Name;
     }
+    public void RelaseLeftClick(){}
 
     void Start()
     {

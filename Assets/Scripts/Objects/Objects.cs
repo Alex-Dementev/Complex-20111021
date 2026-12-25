@@ -102,6 +102,7 @@ public class Objects : MonoBehaviour, IInteractable
 
         Destroy(gameObject);
     }
+    public void RelaseLeftClick(){}
 
     public void UpdateState()
     {
@@ -122,10 +123,8 @@ public class Objects : MonoBehaviour, IInteractable
         }
     }
 
-    public void RightClick()
-    {
-        
-    }
+    public void RightClick(){}
+    public void RelaseRightClick(){}
 
     public string GetName()
     {

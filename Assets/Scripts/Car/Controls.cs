@@ -22,10 +22,13 @@ public class Controls : MonoBehaviour
     public bool isLight;
     public Animator CarAnimatorUI;
     public Text SpeedText;
+    public Slider FuelSlider;
     public Rigidbody CarRB;
     private bool OnSave;
     private bool Load;
+    private bool FuelZero;
     public float CurrentFuel;
+    public int MaxFuel;
     public InputToCar LightInputToCar;
     public InputToCar BackInputToCar;
     public InputToCar EngineInputToCar;
@@ -56,10 +59,33 @@ public class Controls : MonoBehaviour
                 OnSave = false;
         }
 
+        if(CurrentFuel >= 0.005f && EngineInputToCar.Engine)
+        {
+            CurrentFuel -= Time.deltaTime * 0.008f;
+
+            if(FuelZero)
+            {
+                FuelZero = false;
+                LightInputToCar.UpdateStatus();
+            }
+        }
+        else
+        {
+            CurrentFuel = 0;
+
+            if(!FuelZero)
+            {
+                FuelZero = true;
+                LightInputToCar.UpdateStatus();
+            }
+        }
+
         if(CurrentSit)
         {
             moveInput = moveAction.ReadValue<Vector2>();
             SpeedText.text = (CarRB.linearVelocity.magnitude * 2).ToString("F0") + "км/ч";
+            FuelSlider.maxValue = MaxFuel;
+            FuelSlider.value = CurrentFuel;
         }
         else
             moveInput = new Vector2(0, 0);

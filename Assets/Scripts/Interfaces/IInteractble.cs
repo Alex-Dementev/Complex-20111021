@@ -5,6 +5,8 @@ public interface IInteractable
     bool GetDestroyBuild();
 
     void LeftClick();
+    void RelaseLeftClick();
 
     void RightClick();
+    void RelaseRightClick();
 }

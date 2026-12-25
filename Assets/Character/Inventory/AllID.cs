@@ -18,6 +18,7 @@ public class AllID : MonoBehaviour
     public const int Ballons = 110;
     public const int Backpack = 115;
     public const int Butteries = 120;
+    public const int Tanks = 125;
 
 
     [Header("Постройки:")]

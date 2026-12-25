@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 public class LiftAnObject : MonoBehaviour
 {
     public static LiftAnObject Instance;
-    private float distance = 6f;
-    private float radius = 0.05f;
+    private float distance = 3f;
+    private float radius = 0.07f;
     public Text NameObject;
     public InputActionAsset inputActions;
     private InputAction LiftAction;
@@ -21,8 +21,11 @@ public class LiftAnObject : MonoBehaviour
     private float IsDelayTrableAnimator;
     public Text TrableText;
     private IInteractable IInteractable;
+    private IInteractable OldIInteractable;
     public GameObject LCM;
     public Animator DestroyBuildAnimator;
+    private bool LeftClickClicked;
+    private bool RightClickClicked;
 
 
     private void Awake()
@@ -49,11 +52,25 @@ public class LiftAnObject : MonoBehaviour
         if(LiftAction.triggered && IInteractable != null && !PauseController.IsActive && !InventoryPanel.IsActive)
         {
             IInteractable.LeftClick();
+            LeftClickClicked = true;
+            IInteractable = null;
+        }
+        if(LiftAction.WasReleasedThisFrame() && OldIInteractable != null && LeftClickClicked && !PauseController.IsActive && !InventoryPanel.IsActive)
+        {
+            OldIInteractable.RelaseLeftClick();
+            LeftClickClicked = false;
             IInteractable = null;
         }
         if(DestroyAction.triggered && IInteractable != null && !PauseController.IsActive && !InventoryPanel.IsActive)
         {
             IInteractable.RightClick();
+            RightClickClicked = true;
+            IInteractable = null;
+        }
+        if(DestroyAction.triggered && OldIInteractable != null && RightClickClicked && !PauseController.IsActive && !InventoryPanel.IsActive)
+        {
+            OldIInteractable.RelaseRightClick();
+            RightClickClicked = false;
             IInteractable = null;
         }
     }
@@ -72,14 +89,15 @@ public class LiftAnObject : MonoBehaviour
         Vector3 origin = transform.position;
         Vector3 direction = transform.forward;
 
-        Vector3 point1 = origin + Vector3.up * radius;
-        Vector3 point2 = origin - Vector3.up * radius;
+        Vector3 point1 = origin + new Vector3(0, radius, 0) + direction;
+        Vector3 point2 = origin + new Vector3(0, -radius, 0) + direction;
 
         RaycastHit hit;
 
         if (Physics.CapsuleCast(point1, point2, radius, direction, out hit, distance, ~LayerMask.GetMask("Player", "Oxygen")))
         {
             IInteractable = hit.collider.GetComponent<IInteractable>();
+            OldIInteractable = hit.collider.GetComponent<IInteractable>();
 
             if (IInteractable != null)
             {
@@ -139,8 +157,8 @@ public class LiftAnObject : MonoBehaviour
         Vector3 origin = transform.position;
         Vector3 direction = transform.forward;
 
-        Vector3 point1 = origin + Vector3.up * radius;
-        Vector3 point2 = origin - Vector3.up * radius;
+        Vector3 point1 = origin + new Vector3(0, radius, 0) + direction;
+        Vector3 point2 = origin + new Vector3(0, -radius, 0) + direction;
 
         Gizmos.DrawWireSphere(point1, radius);
         Gizmos.DrawWireSphere(point2, radius);

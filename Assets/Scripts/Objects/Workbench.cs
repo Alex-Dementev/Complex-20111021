@@ -142,6 +142,10 @@ public class Workbench : MonoBehaviour, IInteractable
 
         Destroy(gameObject);
     }
+    public void RelaseRightClick()
+    {
+        
+    }
 
     public string GetName()
     {
@@ -161,6 +165,7 @@ public class Workbench : MonoBehaviour, IInteractable
         if(!PauseController.IsActive && !InventoryPanel.Instance.IsActive)
             Crafts.Instance.Activate(0);
     }
+    public void RelaseLeftClick(){}
 
     public bool GetDestroyBuild()
     {

@@ -13,6 +13,7 @@ public class CarPhysics : MonoBehaviour
     [HideInInspector] public bool Stop;
 
     public Rigidbody CarRb;
+    public Controls Controls;
 
 
 
@@ -44,18 +45,6 @@ public class CarPhysics : MonoBehaviour
 
     void MoveCar()
     {
-        if(!Engine)
-        {
-            int brakeTorqueStop = Stop ? 11000000 : 0;
-            for (int i = 0; i < 4; i++)
-            {
-                WheelsCollider[i].motorTorque = 0;
-                WheelsCollider[i].brakeTorque = brakeTorqueStop;
-            }
-            return;
-        }
-
-        
         WheelsCollider[2].steerAngle = MoveInputRight;
         WheelsCollider[3].steerAngle = MoveInputRight;
 
@@ -65,8 +54,31 @@ public class CarPhysics : MonoBehaviour
             {
                 for (int i = 0; i < 4; i++)
                 {
-                    WheelsCollider[i].brakeTorque = 0;
-                    WheelsCollider[i].motorTorque = 15000f;
+                    if(Engine)
+                    {
+                        if(Controls.CurrentFuel <= 0)
+                        {
+                            WheelsCollider[i].brakeTorque = 500000;
+                            WheelsCollider[i].motorTorque = 0;
+                        }
+                        else if(Controls.CurrentFuel <= 1)
+                        {
+                            WheelsCollider[i].brakeTorque = 0;
+                            WheelsCollider[i].motorTorque = 5000f;
+                            Controls.CurrentFuel -= Time.deltaTime * 0.002f;
+                        }
+                        else
+                        {
+                            WheelsCollider[i].brakeTorque = 0;
+                            WheelsCollider[i].motorTorque = 15000f;
+                            Controls.CurrentFuel -= Time.deltaTime * 0.006f;
+                        }
+                    }
+                    else
+                    {
+                        WheelsCollider[i].brakeTorque = 500000;
+                        WheelsCollider[i].motorTorque = 0;
+                    }
                 }
             }
             else if (MoveInputForward == 0)
@@ -74,7 +86,7 @@ public class CarPhysics : MonoBehaviour
                 for (int i = 0; i < 4; i++)
                 {
                     WheelsCollider[i].motorTorque = 0;
-                    WheelsCollider[i].brakeTorque = 0;
+                    WheelsCollider[i].brakeTorque = 500000;
                 }
             }
             else if (MoveInputForward == -1)
@@ -92,8 +104,31 @@ public class CarPhysics : MonoBehaviour
             {
                 for (int i = 0; i < 4; i++)
                 {
-                    WheelsCollider[i].brakeTorque = 0;
-                    WheelsCollider[i].motorTorque = -8000f;
+                    if(Engine)
+                    {
+                        if(Controls.CurrentFuel <= 0)
+                        {
+                            WheelsCollider[i].brakeTorque = 500000;
+                            WheelsCollider[i].motorTorque = 0;
+                        }
+                        else if(Controls.CurrentFuel <= 1)
+                        {
+                            WheelsCollider[i].brakeTorque = 0;
+                            WheelsCollider[i].motorTorque = -2500f;
+                            Controls.CurrentFuel -= Time.deltaTime * 0.0015f;
+                        }
+                        else
+                        {
+                            WheelsCollider[i].brakeTorque = 0;
+                            WheelsCollider[i].motorTorque = -8000f;
+                            Controls.CurrentFuel -= Time.deltaTime * 0.0045f;
+                        }
+                    }
+                    else
+                    {
+                        WheelsCollider[i].brakeTorque = 500000;
+                        WheelsCollider[i].motorTorque = 0;
+                    }
                 }
             }
             else if (MoveInputForward == 0)
@@ -101,7 +136,7 @@ public class CarPhysics : MonoBehaviour
                 for (int i = 0; i < 4; i++)
                 {
                     WheelsCollider[i].motorTorque = 0;
-                    WheelsCollider[i].brakeTorque = 0;
+                    WheelsCollider[i].brakeTorque = 500000;
                 }
             }
             else if (MoveInputForward == -1)
@@ -114,7 +149,7 @@ public class CarPhysics : MonoBehaviour
             }
         }
 
-        int brakeTorque = Stop ? 11000000 : 0;
+        int brakeTorque = Stop ? 1500000 : 0;
         for (int i = 0; i < 4; i++)
         {
             WheelsCollider[i].brakeTorque = WheelsCollider[i].brakeTorque + brakeTorque;

@@ -9,6 +9,10 @@ public class ChargeButtery : MonoBehaviour, IInteractable
     {
         buttery.RightClick();
     }
+    public void RelaseRightClick()
+    {
+        buttery.RelaseRightClick();
+    }
 
     public string GetName()
     {
@@ -22,6 +26,7 @@ public class ChargeButtery : MonoBehaviour, IInteractable
     {
         buttery.LeftClickToSlot(ID);
     }
+    public void RelaseLeftClick(){}
 
     public bool GetDestroyBuild()
     {
