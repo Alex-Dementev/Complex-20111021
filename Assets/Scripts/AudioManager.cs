@@ -113,15 +113,21 @@ public class AudioManager : MonoBehaviour
 
     public void Save()
     {
-        if(OldSoundVolumeFloat != SoundVolumeFloat)
+        if (PauseController.IsActive)
         {
-            OldSoundVolumeFloat = SoundVolumeFloat;
+            MaxVelositySound = SoundVolumeSlider.value;
+            MaxVelositySong = SongVolumeSlider.value;
+        }
+        
+        if(OldSoundVolumeFloat != MaxVelositySound)
+        {
+            OldSoundVolumeFloat = MaxVelositySound;
             PlayerPrefs.SetFloat("SoundVolume", MaxVelositySound);
         }
         
-        if(OldSongVolumeFloat != SongVolumeFloat)
+        if(OldSongVolumeFloat != MaxVelositySong)
         {
-            OldSongVolumeFloat = SongVolumeFloat;
+            OldSongVolumeFloat = MaxVelositySong;
             PlayerPrefs.SetFloat("SongVolume", MaxVelositySong);
         }
     }
@@ -136,10 +142,8 @@ public class AudioManager : MonoBehaviour
             Sound.UnPause();
             BiomeSound.UnPause();
 
-            SoundVolumeFloat = SoundVolumeSlider.value;
-            SongVolumeFloat = SongVolumeSlider.value;
-            MaxVelositySound = SoundVolumeSlider.value;
-            MaxVelositySong = SongVolumeSlider.value;
+            SoundVolumeFloat = MaxVelositySound;
+            SongVolumeFloat = MaxVelositySong;
         }
         else
         {

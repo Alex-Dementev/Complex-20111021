@@ -23,6 +23,7 @@ public class LiftAnObject : MonoBehaviour
     private IInteractable IInteractable;
     private IInteractable OldIInteractable;
     public GameObject LCM;
+    public GameObject HoldLCM;
     public Animator DestroyBuildAnimator;
     private bool LeftClickClicked;
     private bool RightClickClicked;
@@ -94,7 +95,7 @@ public class LiftAnObject : MonoBehaviour
 
         RaycastHit hit;
 
-        if (Physics.CapsuleCast(point1, point2, radius, direction, out hit, distance, ~LayerMask.GetMask("Player", "Oxygen")))
+        if (Physics.CapsuleCast(point1, point2, radius, direction, out hit, distance, ~LayerMask.GetMask("Player", "Oxygen"), QueryTriggerInteraction.Collide))
         {
             IInteractable = hit.collider.GetComponent<IInteractable>();
             OldIInteractable = hit.collider.GetComponent<IInteractable>();
@@ -116,7 +117,16 @@ public class LiftAnObject : MonoBehaviour
                 }
                 else
                 {
-                    NameObject.text = IInteractable.GetName();
+                    if (IInteractable.GetName().StartsWith("hold"))
+                    {
+                        NameObject.text = IInteractable.GetName().Substring(4).TrimStart();
+                        HoldLCM.SetActive(true);
+                    }
+                    else
+                    {
+                        NameObject.text = IInteractable.GetName();
+                        HoldLCM.SetActive(false);
+                    }
                     DestroyBuildAnimator.SetBool("Destroy", IInteractable.GetDestroyBuild());
                     LCM.SetActive(IInteractable.GetLCM());
                 }

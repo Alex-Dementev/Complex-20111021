@@ -40,6 +40,7 @@ public class Controls : MonoBehaviour
     public AudioSource WheelsAS;
     [HideInInspector] public float CurrentVolume;
     private bool Paused;
+    [HideInInspector] public float CurrentSpeed;
 
 
 
@@ -63,6 +64,7 @@ public class Controls : MonoBehaviour
     {
         CurrentVolume = AudioManager.Instance.MoveTowardsFloatSound;
         WheelsAS.volume = CurrentVolume;
+        CurrentSpeed = CarRB.linearVelocity.magnitude;
 
         if(EngineIdleAS.volume == 0 && PauseController.IsActive)
         {
@@ -100,13 +102,21 @@ public class Controls : MonoBehaviour
                 OnSave = false;
         }
 
+        if(Light.activeSelf)
+        {
+            CurrentFuel -= Time.deltaTime * 0.0015f;
+            Systems.Visibility?.Invoke(0.1f * Time.deltaTime);
+        }
+
         if(CurrentFuel >= 0.005f && EngineInputToCar.Engine)
         {
+            Systems.Visibility?.Invoke((0.15f + CurrentSpeed / 100) * Time.deltaTime);
+
             if(CurrentVolume < EngineIdleAS.volume)
                 EngineIdleAS.volume = CurrentVolume;
             EngineIdleAS.volume = Mathf.MoveTowards(EngineIdleAS.volume, CurrentVolume / 1.2f, Time.unscaledDeltaTime / 2.5f);
 
-            CurrentFuel -= Time.unscaledDeltaTime * 0.008f;
+            CurrentFuel -= Time.deltaTime * 0.008f;
 
             if(FuelZero)
             {
@@ -138,7 +148,7 @@ public class Controls : MonoBehaviour
         if(CurrentSit)
         {
             moveInput = moveAction.ReadValue<Vector2>();
-            SpeedText.text = (CarRB.linearVelocity.magnitude * 2).ToString("F0") + "км/ч";
+            SpeedText.text = (CurrentSpeed * 2).ToString("F0") + "км/ч";
             FuelSlider.maxValue = MaxFuel;
             FuelSlider.value = CurrentFuel;
         }

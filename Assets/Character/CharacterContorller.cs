@@ -105,6 +105,7 @@ public class PlayerController : MonoBehaviour
     private Vector3 lastCarPosition;
     private Vector3 carVelocity;
     private Quaternion lastCarRotation;
+    private Rigidbody currentCarRigidbody;
 
     [Header("Отбрасывание")]
     private bool isKnockedBack;
@@ -456,19 +457,20 @@ public class PlayerController : MonoBehaviour
 
             if (isGrounded)
             {
-                // Фиксация урона от падения при приземлении
-                if (verticalVelocity < -8f)
+                float fallSpeed = Mathf.Abs(verticalVelocity);
+                if (fallSpeed > 14f)
                 {
-                    float fallSpeed = Mathf.Abs(verticalVelocity);
+                    if (currentCarRigidbody != null)
+                        currentCarRigidbody.AddForceAtPosition(Physics.gravity * 40f * Mathf.Clamp(fallSpeed, 0, 10), transform.position, ForceMode.Impulse);
                     int totalDamage = 0;
-                    float extraVertical = fallSpeed - 8f;
-                    totalDamage += Mathf.RoundToInt(extraVertical * 3f);
+                    float extraVertical = fallSpeed - 14f;
+                    totalDamage += Mathf.RoundToInt(extraVertical * 2f);
                     Systems.Visibility?.Invoke(0.1f);
 
-                    if (fallSpeed > 13f)
+                    if (fallSpeed > 19f)
                     {
                         extraVertical = fallSpeed - 5f;
-                        totalDamage += Mathf.RoundToInt(extraVertical * 5f);
+                        totalDamage += Mathf.RoundToInt(extraVertical * 4f);
                         Debug.Log("Высокое падение " + fallSpeed);
                         Systems.Visibility?.Invoke(0.2f);
                     }
@@ -581,6 +583,9 @@ public class PlayerController : MonoBehaviour
         if (isGrounded)
         {
             verticalVelocity = Mathf.Sqrt(jumpForce * 2f * gravity);
+
+            if (currentCarRigidbody != null)
+                currentCarRigidbody.AddForceAtPosition(Physics.gravity * 160f, transform.position, ForceMode.Impulse);
         }
     }
 
@@ -681,6 +686,7 @@ public class PlayerController : MonoBehaviour
             if(isGrounded || SitID >= 0)
             {
                 Transform car = hit.transform;
+                currentCarRigidbody = hit.rigidbody;
 
                 if (currentCar != car)
                 {
@@ -694,6 +700,7 @@ public class PlayerController : MonoBehaviour
         else if (isGrounded && currentCar != null || SitID >= 0 && currentCar != null)
         {
             currentCar = null;
+            currentCarRigidbody = null;
             carVelocity = Vector3.zero;
         }
 
@@ -717,6 +724,12 @@ public class PlayerController : MonoBehaviour
 
         lastCarRotation = currentCar.rotation;
         lastCarPosition = currentCar.position;
+    }
+
+    void FixedUpdate()
+    {
+        if (currentCarRigidbody != null && (isGrounded || SitID >= 0 || SitID == -2))
+            currentCarRigidbody.AddForceAtPosition(Physics.gravity * 80, transform.position, ForceMode.Force);
     }
 
     void UpdateAnimation()
@@ -777,7 +790,7 @@ public class PlayerController : MonoBehaviour
 
     public bool InAOxygen()
     {
-        if (controller == null) return false;
+        if (controller == null || Swim) return false;
 
         Vector3 point1 = transform.position + Vector3.up * (controller.height / 2f - controller.radius);
         Vector3 point2 = transform.position - Vector3.up * (controller.height / 2f - controller.radius);
